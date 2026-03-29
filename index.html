@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Periodic Table</title>
+<style>
+:root { 
+    --bg: #020617; 
+    --card: #1e293b; 
+    --accent: #38bdf8; 
+    --text: #f8fafc; 
+    --secondary: #94a3b8;
+
+    /* 🎨 DISTINCT COLORS */
+    --alkali: #ff4d4d;
+    --alkaline: #ff8c42;
+    --transition: #4a90e2;
+    --post-transition: #2ecc71;
+    --metalloid: #00bcd4;
+    --nonmetal: #8b5cf6;
+    --noble: #ff66cc;
+    --lanthanide: #ffd166;
+    --actinide: #06d6a0;
+}
+
+body { 
+    background: var(--bg); 
+    color: var(--text); 
+    font-family: 'Inter', system-ui, sans-serif; 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    padding: 20px; 
+    margin: 0; 
+}
+
+.header-section { 
+    text-align: center; 
+    margin-bottom: 30px; 
+}
+
+.legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin: 20px 0;
+    width: 95vw;
+    max-width: 1200px;
+    padding: 15px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 12px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    font-size: 0.7rem;
+    gap: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.dot { 
+    width: 12px; 
+    height: 12px; 
+    border-radius: 3px; 
+    flex-shrink: 0; 
+}
+
+.table-grid { 
+    display: grid; 
+    grid-template-columns: repeat(18, 1fr); 
+    grid-template-rows: repeat(10, 65px);
+    gap: 6px; 
+    width: 95vw; 
+    max-width: 1200px;
+}
+
+/* 🔥 CLEAN DARK CARD */
+.cell { 
+    background: var(--card);
+    border-radius: 6px; 
+    display: flex; 
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer; 
+    transition: all 0.25s ease; 
+    position: relative;
+    padding: 4px;
+}
+
+.cell:hover { 
+    transform: scale(1.35) translateY(-5px); 
+    z-index: 100; 
+    box-shadow: 0 10px 25px rgba(0,0,0,0.6), 0 0 15px var(--accent);
+    filter: brightness(1.1);
+}
+
+/* 🎨 5px TOP STRIP */
+.alkali { border-top: 5px solid var(--alkali); }
+.alkaline { border-top: 5px solid var(--alkaline); }
+.transition { border-top: 5px solid var(--transition); }
+.post-transition { border-top: 5px solid var(--post-transition); }
+.metalloid { border-top: 5px solid var(--metalloid); }
+.nonmetal { border-top: 5px solid var(--nonmetal); }
+.noble { border-top: 5px solid var(--noble); }
+.lanthanide { border-top: 5px solid var(--lanthanide); }
+.actinide { border-top: 5px solid var(--actinide); }
+.halogen { border-top: 5px solid #22c55e; }
+
+/* 🔥 TEXT FIX */
+.at-num { 
+    position: absolute; 
+    top: 3px; 
+    left: 4px; 
+    font-size: 0.5rem; 
+    color: var(--secondary); 
+    font-weight: bold;
+}
+
+.symbol { 
+    font-size: 1rem; 
+    font-weight: 800; 
+    margin-top: 8px;
+}
+
+.el-name { 
+    font-size: 0.45rem; 
+    opacity: 0.7; 
+    white-space: nowrap;
+}
+
+.cell span:last-child {
+    font-size: 0.45rem;
+    opacity: 0.7;
+}
+
+/* MODAL */
+#modal { 
+    position: fixed; 
+    top: 0; left: 0; 
+    width: 100%; height: 100%; 
+    background: rgba(2, 6, 23, 0.9); 
+    display: none; 
+    justify-content: center; 
+    align-items: center; 
+    z-index: 1000; 
+    backdrop-filter: blur(8px);
+}
+
+.modal-box { 
+    background: #0f172a; 
+    padding: 40px; 
+    border-radius: 24px; 
+    border: 1px solid rgba(56, 189, 248, 0.3); 
+    display: flex; 
+    flex-wrap: wrap; 
+    gap: 40px; 
+    max-width: 850px;
+    width: 90%;
+}
+
+.info { 
+    flex: 1; 
+    min-width: 280px; 
+}
+
+.fact-box {
+    margin: 20px 0;
+    padding: 15px;
+    background: rgba(56, 189, 248, 0.05);
+    border-left: 4px solid var(--accent);
+    border-radius: 4px;
+}
+
+.atom-viz { 
+    width: 300px; 
+    height: 300px; 
+    position: relative; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    background: radial-gradient(circle, rgba(56,189,248,0.05) 0%, transparent 70%); 
+    border-radius: 50%; 
+}
+
+.nucleus { 
+    width: 20px; 
+    height: 20px; 
+    background: #ef4444; 
+    border-radius: 50%; 
+    z-index: 5; 
+    box-shadow: 0 0 15px #ef4444; 
+}
+
+.orbit { 
+    position: absolute; 
+    border: 1px solid rgba(255,255,255,0.1); 
+    border-radius: 50%; 
+    animation: rot linear infinite; 
+    transform-origin: center; 
+    top: 50%; 
+    left: 50%; 
+}
+
+.electron { 
+    position: absolute; 
+    width: 6px; 
+    height: 6px; 
+    background: var(--accent); 
+    border-radius: 50%; 
+    transform: translate(-50%, -50%); 
+    box-shadow: 0 0 8px var(--accent); 
+}
+
+@keyframes rot { 
+    from { transform: translate(-50%, -50%) rotate(0deg); } 
+    to { transform: translate(-50%, -50%) rotate(360deg); } 
+}
+</style>
+</head>
+<body>
+
+    <div class="legend" id="legend"></div>
+    <div class="table-grid" id="grid"></div>
+
+    <div id="modal" onclick="this.style.display='none'">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="atom-viz" id="viz"></div>
+            <div class="info">
+                <h2 id="m-name" style="font-size: 2.5rem; margin: 0; color: var(--accent)"></h2>
+                <p style="font-size: 1.2rem; margin-top: 5px;">Atomic Number: <span id="m-num" style="color: var(--text);"></span></p>
+	<p>Atomic Mass: <span id="m-mass" style="color: var(--accent);"></span></p>
+                <div class="fact-box">
+                    <p style="margin: 0; font-size: 0.8rem; text-transform: uppercase; color: var(--secondary);">Trivia</p>
+                    <p id="m-fact" style="margin: 5px 0 0 0; line-height: 1.4;"></p>
+                </div>
+                <p>Config: <span id="m-config" style="letter-spacing: 2px; color: var(--accent);"></span></p>
+                <button onclick="document.getElementById('modal').style.display='none'" style="margin-top:20px; padding: 10px 25px; background: transparent; border: 1px solid var(--accent); color: var(--accent); border-radius: 6px; cursor: pointer; transition: 0.3s;">Return to Table</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const symbols = ["H","He","Li","Be","B","C","N","O","F","Ne","Na","Mg","Al","Si","P","S","Cl","Ar","K","Ca","Sc","Ti","V","Cr","Mn","Fe","Co","Ni","Cu","Zn","Ga","Ge","As","Se","Br","Kr","Rb","Sr","Y","Zr","Nb","Mo","Tc","Ru","Rh","Pd","Ag","Cd","In","Sn","Sb","Te","I","Xe","Cs","Ba","La","Ce","Pr","Nd","Pm","Sm","Eu","Gd","Tb","Dy","Ho","Er","Tm","Yb","Lu","Hf","Ta","W","Re","Os","Ir","Pt","Au","Hg","Tl","Pb","Bi","Po","At","Rn","Fr","Ra","Ac","Th","Pa","U","Np","Pu","Am","Cm","Bk","Cf","Es","Fm","Md","No","Lr","Rf","Db","Sg","Bh","Hs","Mt","Ds","Rg","Cn","Nh","Fl","Mc","Lv","Ts","Og"];
+    const names = ["Hydrogen","Helium","Lithium","Beryllium","Boron","Carbon","Nitrogen","Oxygen","Fluorine","Neon","Sodium","Magnesium","Aluminum","Silicon","Phosphorus","Sulfur","Chlorine","Argon","Potassium","Calcium","Scandium","Titanium","Vanadium","Chromium","Manganese","Iron","Cobalt","Nickel","Copper","Zinc","Gallium","Germanium","Arsenic","Selenium","Bromine","Krypton","Rubidium","Strontium","Yttrium","Zirconium","Niobium","Molybdenum","Technetium","Ruthenium","Rhodium","Palladium","Silver","Cadmium","Indium","Tin","Antimony","Tellurium","Iodine","Xenon","Cesium","Barium","Lanthanum","Cerium","Praseodymium","Neodymium","Promethium","Samarium","Europium","Gadolinium","Terbium","Dysprosium","Holmium","Erbium","Thulium","Ytterbium","Lutetium","Hafnium","Tantalum","Tungsten","Rhenium","Osmium","Iridium","Platinum","Gold","Mercury","Thallium","Lead","Bismuth","Polonium","Astatine","Radon","Francium","Radium","Actinium","Thorium","Protactinium","Uranium","Neptunium","Plutonium","Americium","Curium","Berkelium","Californium","Einsteinium","Fermium","Mendelevium","Nobelium","Lawrencium","Rutherfordium","Dubnium","Seaborgium","Bohrium","Hassium","Meitnerium","Darmstadtium","Roentgenium","Copernicium","Nihonium","Flerovium","Moscovium","Livermorium","Tennessine","Oganesson"];
+const masses = [
+1.008,4.0026,6.94,9.0122,10.81,12.011,14.007,15.999,18.998,20.180,
+22.990,24.305,26.982,28.085,30.974,32.06,35.45,39.948,
+39.098,40.078,44.956,47.867,50.942,51.996,54.938,55.845,58.933,58.693,63.546,65.38,
+69.723,72.630,74.922,78.971,79.904,83.798,
+85.468,87.62,88.906,91.224,92.906,95.95,98,101.07,102.91,106.42,107.87,112.41,
+114.82,118.71,121.76,127.60,126.90,131.29,
+132.91,137.33,138.91,140.12,140.91,144.24,145,150.36,151.96,157.25,158.93,162.50,
+164.93,167.26,168.93,173.05,174.97,
+178.49,180.95,183.84,186.21,190.23,192.22,195.08,196.97,200.59,
+204.38,207.2,208.98,209,210,222,
+223,226,227,232.04,231.04,238.03,237,244,243,247,247,251,252,257,258,259,266,
+267,268,269,270,277,278,281,282,285,
+286,289,290,293,294,294
+];    
+
+const facts = {
+1: "Hydrogen is the lightest and most abundant element in the universe.",
+2: "Helium is used in balloons because it is lighter than air and non-flammable.",
+3: "Lithium is used in rechargeable batteries for phones and laptops.",
+4: "Beryllium is stronger than steel but much lighter.",
+5: "Boron is used in borosilicate glass like Pyrex.",
+6: "Carbon forms more compounds than any other element.",
+7: "Nitrogen makes up about 78% of Earth's atmosphere.",
+8: "Oxygen is essential for respiration in most living organisms.",
+9: "Fluorine is the most reactive element.",
+10: "Neon glows bright red-orange in neon signs.",
+11: "Sodium reacts explosively with water.",
+12: "Magnesium burns with a bright white flame.",
+13: "Aluminum is the most abundant metal in Earth's crust.",
+14: "Silicon is widely used in computer chips.",
+15: "Phosphorus glows in the dark (white phosphorus).",
+16: "Sulfur smells like rotten eggs when burned.",
+17: "Chlorine is used to disinfect drinking water.",
+18: "Argon is used in light bulbs to prevent filament damage.",
+19: "Potassium reacts violently with water.",
+20: "Calcium is essential for bones and teeth.",
+21: "Scandium is used in aerospace components.",
+22: "Titanium is strong, lightweight, and corrosion-resistant.",
+23: "Vanadium is used to strengthen steel.",
+24: "Chromium gives stainless steel its shine.",
+25: "Manganese is essential for steel production.",
+26: "Iron is the most used metal in the world.",
+27: "Cobalt is used in blue pigments and batteries.",
+28: "Nickel is used in coins and stainless steel.",
+29: "Copper is an excellent conductor of electricity.",
+30: "Zinc is used to galvanize steel to prevent rusting.",
+31: "Gallium can melt in your hand.",
+32: "Germanium is used in semiconductors.",
+33: "Arsenic is toxic and historically used as poison.",
+34: "Selenium is used in solar cells.",
+35: "Bromine is the only liquid nonmetal.",
+36: "Krypton is used in high-powered lighting.",
+37: "Rubidium is highly reactive and can ignite in air.",
+38: "Strontium gives fireworks a red color.",
+39: "Yttrium is used in LEDs and superconductors.",
+40: "Zirconium is used in nuclear reactors.",
+41: "Niobium is used in superconducting magnets.",
+42: "Molybdenum strengthens steel alloys.",
+43: "Technetium is the lightest radioactive element.",
+44: "Ruthenium is used in electronics and plating.",
+45: "Rhodium is extremely rare and valuable.",
+46: "Palladium is used in catalytic converters.",
+47: "Silver has the highest electrical conductivity.",
+48: "Cadmium is used in rechargeable batteries.",
+49: "Indium is used in touchscreens.",
+50: "Tin is used in soldering metals.",
+51: "Antimony is used in flame retardants.",
+52: "Tellurium is used in solar panels.",
+53: "Iodine is essential for thyroid health.",
+54: "Xenon is used in flash lamps and headlights.",
+55: "Cesium is used in atomic clocks.",
+56: "Barium is used in medical X-ray imaging.",
+57: "Lanthanum is used in camera lenses.",
+58: "Cerium is used in catalytic converters.",
+59: "Praseodymium is used in strong magnets.",
+60: "Neodymium is used in powerful magnets like those in headphones.",
+61: "Promethium is radioactive and rare.",
+62: "Samarium is used in magnets and nuclear reactors.",
+63: "Europium is used in TV and monitor screens.",
+64: "Gadolinium is used in MRI contrast agents.",
+65: "Terbium is used in green phosphors.",
+66: "Dysprosium improves magnet strength at high temperatures.",
+67: "Holmium has the highest magnetic strength.",
+68: "Erbium is used in fiber optic cables.",
+69: "Thulium is used in portable X-ray devices.",
+70: "Ytterbium is used in lasers.",
+71: "Lutetium is one of the densest elements.",
+72: "Hafnium is used in nuclear control rods.",
+73: "Tantalum is highly corrosion-resistant.",
+74: "Tungsten has the highest melting point of all metals.",
+75: "Rhenium is used in jet engines.",
+76: "Osmium is the densest natural element.",
+77: "Iridium is extremely corrosion-resistant.",
+78: "Platinum is used in jewelry and catalysts.",
+79: "Gold is highly malleable and does not corrode.",
+80: "Mercury is liquid at room temperature.",
+81: "Thallium is very toxic.",
+82: "Lead is dense and used in batteries.",
+83: "Bismuth is used in medicines.",
+84: "Polonium is highly radioactive.",
+85: "Astatine is extremely rare.",
+86: "Radon is a radioactive gas.",
+87: "Francium is extremely unstable.",
+88: "Radium glows faintly in the dark.",
+89: "Actinium is radioactive and glows blue.",
+90: "Thorium is used as nuclear fuel.",
+91: "Protactinium is rare and radioactive.",
+92: "Uranium is used in nuclear reactors.",
+93: "Neptunium is synthetic and radioactive.",
+94: "Plutonium is used in nuclear weapons and reactors.",
+95: "Americium is used in smoke detectors.",
+96: "Curium is used in space missions.",
+97: "Berkelium is synthetic and radioactive.",
+98: "Californium is used in neutron detectors.",
+99: "Einsteinium is named after Einstein.",
+100: "Fermium is named after Enrico Fermi.",
+101: "Mendelevium is named after Mendeleev.",
+102: "Nobelium is named after Alfred Nobel.",
+103: "Lawrencium is named after Ernest Lawrence.",
+104: "Rutherfordium is named after Rutherford.",
+105: "Dubnium is named after Dubna, Russia.",
+106: "Seaborgium is named after Glenn Seaborg.",
+107: "Bohrium is named after Niels Bohr.",
+108: "Hassium is named after Hesse, Germany.",
+109: "Meitnerium is named after Lise Meitner.",
+110: "Darmstadtium is named after Darmstadt, Germany.",
+111: "Roentgenium is named after Wilhelm Röntgen.",
+112: "Copernicium is named after Copernicus.",
+113: "Nihonium is named after Japan (Nihon).",
+114: "Flerovium is named after Flerov Laboratory.",
+115: "Moscovium is named after Moscow region.",
+116: "Livermorium is named after Livermore lab.",
+117: "Tennessine is named after Tennessee.",
+118: "Oganesson is named after Yuri Oganessian."
+};
+
+const categories = {
+    nonmetal: {
+        color: "var(--nonmetal)",
+        ids: [1,6,7,8,15,16,34]
+    },
+    halogen: {
+        color: "#22c55e",
+        ids: [9,17,35,53,85,117]
+    },
+    noble: {
+        color: "var(--noble)",
+        ids: [2,10,18,36,54,86,118]
+    },
+    alkali: {
+        color: "var(--alkali)",
+        ids: [3,11,19,37,55,87]
+    },
+    alkaline: {
+        color: "var(--alkaline)",
+        ids: [4,12,20,38,56,88]
+    },
+    metalloid: {
+        color: "var(--metalloid)",
+        ids: [5,14,32,33,51,52,85]
+    },
+    "post-transition": {
+        color: "var(--post-transition)",
+        ids: [13,31,49,50,81,82,83,84]
+    },
+    lanthanide: {
+        color: "var(--lanthanide)",
+        ids: Array.from({length: 15}, (_, i) => i + 57)
+    },
+    actinide: {
+        color: "var(--actinide)",
+        ids: Array.from({length: 15}, (_, i) => i + 89)
+    },
+    transition: {
+        color: "var(--transition)",
+        ids: [
+            21,22,23,24,25,26,27,28,29,30,
+            39,40,41,42,43,44,45,46,47,48,
+            72,73,74,75,76,77,78,79,80,
+            104,105,106,107,108,109,110,111,112
+        ]
+    }
+};
+
+    function getCategory(n) {
+        for (let cat in categories) {
+            if (categories[cat].ids.includes(n)) return cat;
+        }
+        return "transition";
+    }
+
+    // Build Legend
+    const legendEl = document.getElementById('legend');
+    for (let cat in categories) {
+        legendEl.innerHTML += `<div class="legend-item"><div class="dot" style="background:${categories[cat].color}"></div>${cat.replace('-',' ')}</div>`;
+    }
+
+    function getGridPosition(n) {
+        if (n === 1) return [1,1];
+        if (n === 2) return [18,1];
+        if (n >= 3 && n <= 4) return [n - 2, 2];
+        if (n >= 5 && n <= 10) return [n + 8, 2];
+        if (n >= 11 && n <= 12) return [n - 10, 3];
+        if (n >= 13 && n <= 18) return [n, 3];
+        if (n >= 19 && n <= 36) return [n - 18, 4];
+        if (n >= 37 && n <= 54) return [n - 36, 5];
+        if (n >= 55 && n <= 56) return [n - 54, 6];
+        if (n >= 72 && n <= 86) return [n - 68, 6];
+        if (n >= 87 && n <= 88) return [n - 86, 7];
+        if (n >= 104 && n <= 118) return [n - 100, 7];
+        if (n >= 57 && n <= 71) return [n - 53, 9];
+        if (n >= 89 && n <= 103) return [n - 85, 10];
+        return;
+    }
+
+    const gridContainer = document.getElementById('grid');
+    for (let i = 1; i <= 118; i++) {
+    const pos = getGridPosition(i);
+    if (!pos) continue;
+
+    const [col, row] = pos;
+        const cell = document.createElement('div');
+        cell.className = `cell ${getCategory(i)}`;
+        cell.style.gridColumn = col;
+        cell.style.gridRow = row;
+        cell.innerHTML = `
+<span class="at-num">${i}</span>
+<span class="symbol">${symbols[i - 1]}</span>
+<span class="el-name">${names[i - 1]}</span>
+<span style="font-size:0.5rem; opacity:0.7;">${masses[i - 1]}</span>
+`;
+        cell.onclick = () => showAtom(i);
+        gridContainer.appendChild(cell);
+    }
+
+    function showAtom(n) {
+        document.getElementById('modal').style.display = 'flex';
+        document.getElementById('m-name').innerText = names[n - 1];
+        document.getElementById('m-num').innerText = n;
+        document.getElementById('m-mass').innerText = masses[n - 1];
+        document.getElementById('m-fact').innerText = facts[n] || facts.default;
+        
+        const viz = document.getElementById('viz');
+        viz.innerHTML = '<div class="nucleus"></div>';
+        let remaining = n;
+        const shells = [2, 8, 18, 32, 32, 18, 8]; 
+        let config = [];
+
+        for (let j = 0; j < shells.length && remaining > 0; j++) {
+            let count = Math.min(remaining, shells[j]);
+            config.push(count);
+            remaining -= count;
+            const orbitSize = 50 + (j * 30);
+            const orbit = document.createElement('div');
+            orbit.className = 'orbit';
+            orbit.style.width = orbitSize + 'px'; 
+            orbit.style.height = orbitSize + 'px';
+            orbit.style.animationDuration = (5 + j * 2.5) + 's';
+            for (let k = 0; k < count; k++) {
+                const e = document.createElement('div');
+                e.className = 'electron';
+                const angle = (k / count) * 2 * Math.PI;
+                e.style.left = (orbitSize/2 + Math.cos(angle) * orbitSize/2) + 'px';
+                e.style.top = (orbitSize/2 + Math.sin(angle) * orbitSize/2) + 'px';
+                orbit.appendChild(e);
+            }
+            viz.appendChild(orbit);
+        }
+        document.getElementById('m-config').innerText = config.join(' • ');
+    }
+
+</script>
+</body>
+</html>
